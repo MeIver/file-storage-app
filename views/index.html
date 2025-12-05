@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>文件存储应用</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        h1 {
+            color: #333;
+        }
+        
+        .upload-form {
+            margin-bottom: 20px;
+            padding: 20px;
+            border: 2px dashed #ddd;
+        }
+        
+        .file-list {
+            list-style-type: none;
+            padding: 0;
+        }
+        
+        .file-item {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>文件存储</h1>
+
+    <div class="upload-form">
+        <h3>上传文件</h3>
+        <form id="uploadForm" enctype="multipart/form-data">
+            <input type="file" name="file" id="fileInput" required>
+            <button type="submit">上传</button>
+        </form>
+    </div>
+
+    <div id="fileList">
+        <h3>已上传文件</h3>
+        <ul class="file-list" id="files"></ul>
+    </div>
+
+    <script>
+        async function loadFiles() {
+            const response = await fetch('/api/files');
+            const files = await response.json();
+            const list = document.getElementById('files');
+            list.innerHTML = files.map(file =>
+                `<li class="file-item">${file.originalname} (${file.size} bytes)</li>`
+            ).join('');
+        }
+
+        document.getElementById('uploadForm').addEventListener('submit', async(e) => {
+            e.preventDefault();
+
+            const formData = new FormData();
+            formData.append('file', document.getElementById('fileInput').files[0]);
+
+            await fetch('/api/upload', {
+                method: 'POST',
+                body: formData
+            });
+
+            document.getElementById('fileInput').value = '';
+            loadFiles();
+        });
+
+        loadFiles();
+    </script>
+</body>
+
+</html>
